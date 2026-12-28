@@ -190,19 +190,25 @@ def get_gtfs_feed_entities(url: str, headers, label: str):
     return feed.get('entity')
 
 def get_next_services(self):
-    self._stop = self._stop_id
-    self._destination = self._destination_id
-    self._route = self._route_id
-    self._trip = self._trip_id
-    self._direction = self._direction
-    self._trip_short_name = self._trip_short_name
+    # ids can arrive as ints from static data or JSON feeds while the
+    # departure buckets are keyed by strings, so normalize before lookup
+    self._stop = str(self._stop_id)
+    self._destination = str(self._destination_id)
+    self._route = str(self._route_id)
+    self._trip = str(self._trip_id)
+    self._direction = str(self._direction)
+    self._trip_short_name = str(self._trip_short_name)
     self._arrival_timestamp = (self._data["next_departure"]["arrival_time"]).timestamp()
     self._departure_timestamp = (self._data["next_departure"]["departure_time"]).timestamp()
     _LOGGER.debug("Configuration for RT route: %s, RT trip: %s, RT stop: %s, RT direction: %s, trip short name: %s", self._route, self._trip, self._stop, self._direction, self._trip_short_name)
     self._rt_group = "route"
     rt_departures = get_rt_route_trip_statuses(self)
-    next_services = rt_departures.get(self._route, {}).get(self._direction, {}).get(self._stop, {}).get("departures", [])
-    next_delays = rt_departures.get(self._route, {}).get(self._direction, {}).get(self._stop, {}).get("delays", [])
+    # safe string lookups
+    route_data = rt_departures.get(self._route, {})
+    direction_data = route_data.get(self._direction, {})
+    stop_data = direction_data.get(self._stop, {})
+    next_services = stop_data.get("departures", [])
+    next_delays = stop_data.get("delays", [])
     
     if next_services:
         _LOGGER.debug("Next services: %s", next_services)
