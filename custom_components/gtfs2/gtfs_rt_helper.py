@@ -86,9 +86,72 @@ def due_in_minutes(timestamp):
     _LOGGER.debug(f"GTFS RT due in minutes, timestamp: %s, now_utc: %s", timestamp, dt_util.utcnow())
     return int(diff.total_seconds() / 60)
 
+def _stu_side(stu, side):
+    """The arrival/departure sub-dict of a stop_time_update entry.
+
+    Feeds differ in what they send: some omit the key entirely, Open
+    Metrolinx sends "arrival": null when there is no arrival time. Treat
+    all of that as an empty dict instead of letting .get() die on None.
+    """
+    value = stu.get(side) if isinstance(stu, dict) else getattr(stu, side, None)
+    return value if isinstance(value, dict) else {}
+
+
+def _stu_time(stu, side):
+    """Epoch seconds of a stop_time_update arrival/departure, 0 when absent."""
+    try:
+        return int(_stu_side(stu, side).get("time") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _stu_delay(stu, side):
+    """Delay in seconds of a stop_time_update arrival/departure, 0 when absent."""
+    try:
+        return int(_stu_side(stu, side).get("delay") or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _alert_text(alert, key):
+    """Header/description text of an alert from either feed shape.
+
+    JSON feeds nest it as {"translation": [{"text": ..., "language": ...}]};
+    the protobuf path hands over a plain string. Prefer English, fall back
+    to the first translation, then the raw string.
+    """
+    value = alert.get(key) if isinstance(alert, dict) else getattr(alert, key, None)
+    if value is None:
+        return ""
+    translations = value.get("translation") if isinstance(value, dict) else getattr(value, "translation", None)
+    if translations:
+        for item in translations:
+            text = item.get("text") if isinstance(item, dict) else getattr(item, "text", "")
+            lang = (item.get("language") if isinstance(item, dict) else getattr(item, "language", "")) or ""
+            if lang.lower().startswith("en"):
+                return str(text).strip()
+        first = translations[0]
+        return str(first.get("text") if isinstance(first, dict) else getattr(first, "text", "")).strip()
+    return str(value).strip()
+
+
+def _informed_pairs(alert):
+    """(stop_id, route_id) of every informed_entity, both feed shapes."""
+    informed = alert.get("informed_entity") if isinstance(alert, dict) else getattr(alert, "informed_entity", None)
+    pairs = []
+    for x in informed or []:
+        if isinstance(x, dict):
+            stop_id = x.get("stop_id") or ""
+            route_id = x.get("route_id") or ""
+        else:
+            stop_id = x.stop_id if x.HasField("stop_id") else ""
+            route_id = x.route_id if x.HasField("route_id") else ""
+        pairs.append((stop_id, route_id))
+    return pairs
+
+
 def get_gtfs_feed_entities(url: str, headers, label: str):
     _LOGGER.debug(f"GTFS RT get_feed_entities for url: {url} , headers: {headers}, label: {label}")
-    feed = gtfs_realtime_pb2.FeedMessage()  # type: ignore
 
     if url.startswith('file'):
         requests_session = requests.session()
@@ -105,20 +168,22 @@ def get_gtfs_feed_entities(url: str, headers, label: str):
         _LOGGER.error("Trying to update %s, and got RT response(code): %s with text: %s", label, response.status_code, response.text)
         return None
 
-    if label == "alerts":
-        _LOGGER.debug("Feed : %s", feed)
-        
     try:
         feed = json.loads(response.content)
-    except ValueError as e:   
-        _LOGGER.debug("GTFS RT data is not providing format json")
-        if label == "vehicle_positions":
-            feed = convert_gtfs_realtime_positions_to_json(response.content)
-        elif label == "trip_data":
-            feed = convert_gtfs_realtime_to_json(response.content)
-        else: # not yet converted to json
-            feed.ParseFromString(response.content)
-            return feed.entity            
+    except ValueError:
+        _LOGGER.debug("GTFS RT data is not providing format json, trying protobuf")
+        try:
+            if label == "vehicle_positions":
+                feed = convert_gtfs_realtime_positions_to_json(response.content)
+            elif label == "trip_data":
+                feed = convert_gtfs_realtime_to_json(response.content)
+            else:  # not yet converted to json
+                pb_feed = gtfs_realtime_pb2.FeedMessage()
+                pb_feed.ParseFromString(response.content)
+                return pb_feed.entity
+        except Exception as ex:  # pylint: disable=broad-except
+            _LOGGER.error("GTFS RT data for %s is neither JSON nor protobuf: %s", label, ex)
+            return None
     
     if isinstance(feed, list):
         return feed
@@ -247,6 +312,11 @@ def get_rt_route_trip_statuses(self, feed_entities=None):
                     direction_id = entity["trip_update"]["trip"]["direction_id"]
             else:
                 direction_id = "nn"
+            # raw JSON feeds give direction_id as an int while the
+            # protobuf-to-json converter stringifies it; downstream lookups
+            # use the string form, so normalize here or the departure
+            # buckets land under 1 instead of "1" and are never found
+            direction_id = str(direction_id)
                 
             # for route-based requests, if the rt-data has no route (ex. TER) then the selection should be on matching trip_id or matching RT-id with short_name (ex. MTA Metro North RR)
             # result will be that only one RT value will be collected
@@ -281,8 +351,9 @@ def get_rt_route_trip_statuses(self, feed_entities=None):
                 _LOGGER.debug("Entity found params - group: %s, route_id: %s, direction_id: %s, self_trip_id: %s, with rt trip: %s, rt id: %s", self._rt_group, route_id, direction_id, self._trip_id, entity["trip_update"]["trip"], entity_id)
                 
                 for stop in entity["trip_update"]["stop_time_update"]:
-                    stop_id = stop["stop_id"]
-                    stop_sequence = stop["stop_sequence"]
+                    stop_id = stop.get("stop_id", "")
+                    # feeds like Open Metrolinx send no stop_sequence at all
+                    stop_sequence = stop.get("stop_sequence", "")
                     if stop_id == self._stop_id or (stop_id == "" and stop_sequence == self._stop_sequence):
                         _LOGGER.debug("Stop found: %s", stop)
                         # if the data does not contain a stop_id but only a stop_sequence, assume stop_id being the correct stop based on sequence
@@ -313,13 +384,21 @@ def get_rt_route_trip_statuses(self, feed_entities=None):
                         # the later of the two 'time' attributes is the one to announce
                         # e.g. at a terminus/layover where the vehicle stands several
                         # minutes at its bay
-                        stop_time = max(stop["arrival"].get("time",0),
-                                        stop["departure"].get("time",0))
+                        # arrival may be null (Open Metrolinx sends it that
+                        # way when a trip has no arrival time at a stop)
+                        stop_time = max(_stu_time(stop, "arrival"),
+                                        _stu_time(stop, "departure"))
 
-                        if stop["departure"].get("delay",0) >= stop["arrival"].get("delay",0):
-                            delay = stop["departure"].get("delay",0)
-                        else: 
-                            delay = stop["arrival"].get("delay",0)
+                        if _stu_side(stop, "arrival") and _stu_side(stop, "departure"):
+                            # both sides carry data: the later delay wins
+                            if _stu_delay(stop, "departure") >= _stu_delay(stop, "arrival"):
+                                delay = _stu_delay(stop, "departure")
+                            else:
+                                delay = _stu_delay(stop, "arrival")
+                        else:
+                            # only one side exists; its delay is the truth,
+                            # not the 0 an absent side would contribute
+                            delay = _stu_delay(stop, "departure") or _stu_delay(stop, "arrival")
                                         
                         if stop_time == 0 :
                             stop_time = self._departure_timestamp + delay
@@ -337,10 +416,10 @@ def get_rt_route_trip_statuses(self, feed_entities=None):
                        
     # Sort by time
     for route in departure_times:
-        for direction in departure_times[self._route_id]:
-            for stop in departure_times[self._route_id][direction]:
-                for t in departure_times[self._route_id][direction][stop]["departures"]:
-                    departure_times[self._route_id][direction][stop]["departures"].sort()
+        for direction in departure_times[route]:
+            for stop in departure_times[route][direction]:
+                for t in departure_times[route][direction][stop]["departures"]:
+                    departure_times[route][direction][stop]["departures"].sort()
 
     self.info = departure_times
     _LOGGER.debug("Departure times Route Trip: %s", departure_times)
@@ -353,33 +432,37 @@ def get_rt_vehicle_positions(self):
         label="vehicle_positions",
     )
     geojson_body = []
-    geojson_element = {"geometry": {"coordinates":[],"type": "Point"}, "properties": {"id": "", "title": "", "trip_id": "", "route_id": "", "direction_id": "", "vehicle_id": "", "vehicle_label": ""}, "type": "Feature"}
-    for entity in feed_entities:
-        vehicle = entity["vehicle"]
-        
-        if not vehicle["trip"]["trip_id"] and not vehicle["trip"]["route_id"]:
+    for entity in feed_entities or []:
+        # JSON feeds list every entity kind in one array; skip the ones that
+        # carry no vehicle instead of dying on None
+        vehicle = entity.get("vehicle") if isinstance(entity, dict) else getattr(entity, "vehicle", None)
+        if not vehicle:
+            continue
+        trip = vehicle.get("trip") or {}
+        vehicle_desc = vehicle.get("vehicle") or {}
+        position = vehicle.get("position") or {}
+        lat, lon = position.get("latitude"), position.get("longitude")
+        if lat is None or lon is None:
+            # nothing plottable for this one
+            continue
+        if not trip.get("trip_id") and not trip.get("route_id"):
             # Vehicle is not in service
             continue
-        if vehicle["trip"]["trip_id"] == self._trip_id: 
-            _LOGGER.debug('Adding position for TripId: %s, RouteId: %s, DirectionId: %s, Lat: %s, Lon: %s, crc_trip_id: %s', vehicle["trip"]["trip_id"],vehicle["trip"]["route_id"],vehicle["trip"]["direction_id"],vehicle["position"]["latitude"],vehicle["position"]["longitude"], binascii.crc32((vehicle["trip"]["trip_id"]).encode('utf8')))  
-            
+        _LOGGER.debug('Adding position for TripId: %s, RouteId: %s, DirectionId: %s, Lat: %s, Lon: %s, crc_trip_id: %s', trip.get("trip_id"), trip.get("route_id"), trip.get("direction_id"), lat, lon, binascii.crc32((str(trip.get("trip_id") or "")).encode('utf8')))
         # add data if trip found or if route in the selected direction
-        if ( 
-            str(vehicle["trip"]["trip_id"]) in [str(t) for t in getattr(self, "_trip_list", [])]
+        if (
+            str(trip.get("trip_id")) in [str(t) for t in getattr(self, "_trip_list", [])]
             or
-            ( str(self._route_id) == str(vehicle["trip"]["route_id"])  and str(self._direction) == str(vehicle["trip"]["direction_id"] ))
-            ):
+            ( str(self._route_id) == str(trip.get("route_id")) and str(self._direction) == str(trip.get("direction_id")) )
+        ):
             _LOGGER.debug("Found vehicle on route with attributes: %s", vehicle)
-            _LOGGER.debug("crc : %s", binascii.crc32((vehicle["trip"]["trip_id"]).encode('utf8')))
             geojson_element = {"geometry": {"coordinates":[],"type": "Point"}, "properties": {"id": "", "title": "", "trip_id": "", "route_id": "", "direction_id": "", "vehicle_id": "", "vehicle_label": ""}, "type": "Feature"}
-            geojson_element["geometry"]["coordinates"] = []
-            geojson_element["geometry"]["coordinates"].append(vehicle["position"]["longitude"])
-            geojson_element["geometry"]["coordinates"].append(vehicle["position"]["latitude"])
+            geojson_element["geometry"]["coordinates"] = [lon, lat]
             # Altered to use vehicle_id (if existing) to create the unique indicator instead of trip_id
             # to reduce number of entities created by geojson. 
-            _crc = str(binascii.crc32((vehicle["trip"]["trip_id"]).encode('utf8')))[-3:]
-            _veh = str(vehicle.get("vehicle", {}).get("id", "") or vehicle.get("vehicle", {}).get("label", "")).strip()
-            _dir = str(vehicle["trip"]["direction_id"])
+            _crc = str(binascii.crc32((str(trip.get("trip_id") or "")).encode('utf8')))[-3:]
+            _veh = str(vehicle_desc.get("id", "") or vehicle_desc.get("label", "")).strip()
+            _dir = str(trip.get("direction_id"))
             try:
                 _line = str(self._data.get("next_departure", {}).get("route_short_name") or "").strip()
                 _dest = self.config_entry.data.get("destination", "").split(": ")[-1].split(" (")[0].split(" - ")[0].strip()
@@ -391,12 +474,12 @@ def get_rt_vehicle_positions(self):
                 _label = str(self._route_id) + "(" + _dir + ")" + _crc + "_" + self._icon.split(':')[1]
             geojson_element["properties"]["id"] = str(self._route_id) + "_" + _dir + "_" + (_veh or _crc)
             geojson_element["properties"]["title"] = _label
-            geojson_element["properties"]["trip_id"] = vehicle["trip"]["trip_id"]
+            geojson_element["properties"]["trip_id"] = trip.get("trip_id")
             geojson_element["properties"]["route_id"] = str(self._route_id)
-            geojson_element["properties"]["direction_id"] = vehicle["trip"]["direction_id"]
-            geojson_element["properties"]["vehicle_id"] = vehicle["vehicle"]["id"]
-            geojson_element["properties"]["vehicle_label"] = vehicle["vehicle"]["label"]
-            geojson_element["properties"][vehicle["trip"]["trip_id"]] = geojson_element["geometry"]["coordinates"]
+            geojson_element["properties"]["direction_id"] = trip.get("direction_id")
+            geojson_element["properties"]["vehicle_id"] = vehicle_desc.get("id", "")
+            geojson_element["properties"]["vehicle_label"] = vehicle_desc.get("label", "")
+            geojson_element["properties"][str(trip.get("trip_id"))] = geojson_element["geometry"]["coordinates"]
             geojson_body.append(geojson_element)
     
     self.geojson = {"features": geojson_body, "type": "FeatureCollection"}
@@ -406,72 +489,56 @@ def get_rt_vehicle_positions(self):
     self._route_dir = safe_file_part(self._route_id) + "_" + safe_file_part(self._direction)
     update_geojson(self)
     return geojson_body
-    
+
+
 def get_rt_alerts(self):
+    """Alerts for this sensor's origin/destination stops, JSON or protobuf feeds.
+
+    One implementation for both shapes: get_gtfs_feed_entities returns plain
+    dicts for JSON feeds (Open Metrolinx and friends) and protobuf entities
+    for binary ones, so every access here goes through helpers that know
+    both. The old protobuf-only version raised AttributeError on the first
+    dict entity of a JSON feed, which killed the whole realtime block.
+    """
     rt_alerts = {}
-    if (self._alerts_url)[:4] == "http":
-        feed_entities = get_gtfs_feed_entities(
-            url=self._alerts_url,
-            headers=self._headers,
-            label="alerts",
-        )
-        for entity in feed_entities:
-            if entity.HasField("alert"):
-                for x in entity.alert.informed_entity:
-                    if x.HasField("stop_id"):
-                        stop_id = x.stop_id 
-                    else:
-                        stop_id = "unknown"
-                    if x.HasField("stop_id"):
-                        route_id = x.route_id  
-                    else:
-                        route_id = "unknown"
-                if stop_id == self._stop_id and (route_id == "unknown" or route_id == self._route_id): 
-                    _LOGGER.debug("RT Alert for route: %s, stop: %s, alert: %s", route_id, stop_id, entity.alert.header_text)
-                    rt_alerts["origin_stop_alert"] = (str(entity.alert.header_text).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')
-                if stop_id == self._destination_id and (route_id == "unknown" or route_id == self._route_id): 
-                    _LOGGER.debug("RT Alert for route: %s, stop: %s, alert: %s", route_id, stop_id, entity.alert.header_text)
-                    rt_alerts["destination_stop_alert"] = (str(entity.alert.header_text).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')
-                if stop_id == "unknown" and route_id == self._route_id: 
-                    _LOGGER.debug("RT Alert for route: %s, stop: %s, alert: %s", route_id, stop_id, entity.alert.header_text)
-                    rt_alerts["origin_stop_alert"] = (str(entity.alert.header_text).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')
-                    rt_alerts["destination_stop_alert"] = (str(entity.alert.header_text).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')    
-                        
+    url = self._alerts_url or ""
+    if not url.startswith(("http", "file")):
+        return rt_alerts
+    feed_entities = get_gtfs_feed_entities(
+        url=url,
+        headers=self._headers,
+        label="alerts",
+    )
+    if not feed_entities:
+        return rt_alerts
+    for entity in feed_entities:
+        alert = entity.get("alert") if isinstance(entity, dict) else getattr(entity, "alert", None)
+        if not alert:
+            continue
+        text = _alert_text(alert, "header_text")
+        if not text:
+            continue
+        # every informed entity gets its own chance to match; the old code
+        # kept only the last one of each alert
+        for stop_id, route_id in _informed_pairs(alert):
+            sid = stop_id or "unknown"
+            rid = route_id or "unknown"
+            if sid == self._stop_id and (rid == "unknown" or rid == self._route_id):
+                rt_alerts["origin_stop_alert"] = text
+            if sid == self._destination_id and (rid == "unknown" or rid == self._route_id):
+                rt_alerts["destination_stop_alert"] = text
+            if sid == "unknown" and rid == self._route_id:
+                rt_alerts.setdefault("origin_stop_alert", text)
+                rt_alerts.setdefault("destination_stop_alert", text)
     return rt_alerts
-    
+
+
 def get_rt_alerts_json(self):
-    rt_alerts = {}
-    if (self._alerts_url)[:4] == "http":
-        feed_entities = get_gtfs_feed_entities(
-            url=self._alerts_url,
-            headers=self._headers,
-            label="alerts",
-        )
-        for entity in feed_entities:
-            if entity["alert"]:
-                for x in entity["alert"]["informed_entity"]:
-                    if x["stop_id"]:
-                        stop_id = x["stop_id"] 
-                    else:
-                        stop_id = "unknown"
-                    if x["route_id"]:
-                        route_id = x["route_id"]  
-                    else:
-                        route_id = "unknown"
-                if stop_id == self._stop_id and (route_id == "unknown" or route_id == self._route_id): 
-                    _LOGGER.debug("RT Alert for route: %s, stop: %s, alert: %s", route_id, stop_id, entity["alert"]["header_text"])
-                    rt_alerts["origin_stop_alert"] = (str(entity["alert"]["header_text"]).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')
-                if stop_id == self._destination_id and (route_id == "unknown" or route_id == self._route_id): 
-                    _LOGGER.debug("RT Alert for route: %s, stop: %s, alert: %s", route_id, stop_id, entity["alert"]["header_text"])
-                    rt_alerts["destination_stop_alert"] = (str(entity["alert"]["header_text"]).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')
-                if stop_id == "unknown" and route_id == self._route_id: 
-                    _LOGGER.debug("RT Alert for route: %s, stop: %s, alert: %s", route_id, stop_id, entity["alert"]["header_text"])
-                    rt_alerts["origin_stop_alert"] = (str(entity["alert"]["header_text"]).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')
-                    rt_alerts["destination_stop_alert"] = (str(entity["alert"]["header_text"]).split('text: "')[1]).split('"',1)[0].replace(':','').replace('\n','')    
-                        
-    return rt_alerts
-    
-    
+    """Kept for compatibility; alerts are shape-agnostic now."""
+    return get_rt_alerts(self)
+
+
+
 def update_geojson(self):    
     geojson_dir = self.hass.config.path(DEFAULT_PATH_GEOJSON)
     os.makedirs(geojson_dir, exist_ok=True)

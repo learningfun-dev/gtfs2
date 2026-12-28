@@ -1,0 +1,234 @@
+{
+ "header": {
+  "gtfs_realtime_version": "2.0",
+  "incrementality": "FULL_DATASET",
+  "timestamp": 1798417518
+ },
+ "entity": [
+  {
+   "id": "20261227-LW-1977",
+   "is_deleted": false,
+   "trip_update": {
+    "trip": {
+     "trip_id": "20261227-LW-1977",
+     "route_id": "11260127-LW",
+     "direction_id": 1,
+     "start_time": "17:07:00",
+     "start_date": "20261227",
+     "schedule_relationship": "SCHEDULED"
+    },
+    "vehicle": {
+     "id": "679",
+     "label": "LW - Niagara Falls GO (VIA Station)",
+     "license_plate": ""
+    },
+    "stop_time_update": [
+     {
+      "stop_id": "NI",
+      "arrival": null,
+      "departure": {
+       "delay": 273,
+       "time": 1798418373,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     }
+    ],
+    "timestamp": 1798417515,
+    "delay": null
+   },
+   "vehicle": null,
+   "alert": null
+  },
+  {
+   "id": "20261227-33-33671",
+   "is_deleted": false,
+   "trip_update": {
+    "trip": {
+     "trip_id": "20261227-33-33671",
+     "route_id": "11260127-33",
+     "direction_id": 1,
+     "start_time": "17:22:00",
+     "start_date": "20261227",
+     "schedule_relationship": "SCHEDULED"
+    },
+    "vehicle": {
+     "id": "5107",
+     "label": "33 - U of Guelph",
+     "license_plate": ""
+    },
+    "stop_time_update": [
+     {
+      "stop_id": "00830",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798417440,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "00960",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798417980,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "02412",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798417980,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "00861",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418040,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "00203",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418100,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "00803",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418100,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "02719",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418580,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "01702",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418640,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "02720",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418700,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "01703",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798418700,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "02518",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798419120,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "00201",
+      "arrival": null,
+      "departure": {
+       "delay": -162,
+       "time": 1798419720,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     }
+    ],
+    "timestamp": 1798417513,
+    "delay": null
+   },
+   "vehicle": null,
+   "alert": null
+  },
+  {
+   "id": "20261227-40-40650",
+   "is_deleted": false,
+   "trip_update": {
+    "trip": {
+     "trip_id": "20261227-40-40650",
+     "route_id": "11260127-40",
+     "direction_id": 0,
+     "start_time": "17:35:00",
+     "start_date": "20261227",
+     "schedule_relationship": "SCHEDULED"
+    },
+    "vehicle": {
+     "id": "8402",
+     "label": "40 - Richmond Hill Ctr",
+     "license_plate": ""
+    },
+    "stop_time_update": [
+     {
+      "stop_id": "02771",
+      "arrival": null,
+      "departure": {
+       "delay": -50,
+       "time": 1798417320,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     },
+     {
+      "stop_id": "00350",
+      "arrival": null,
+      "departure": {
+       "delay": -50,
+       "time": 1798417500,
+       "uncertainty": 0
+      },
+      "schedule_relationship": "SCHEDULED"
+     }
+    ],
+    "timestamp": 1798417393,
+    "delay": null
+   },
+   "vehicle": null,
+   "alert": null
+  }
+ ]
+}

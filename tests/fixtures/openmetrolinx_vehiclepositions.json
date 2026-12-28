@@ -1,0 +1,108 @@
+{
+ "header": {
+  "gtfs_realtime_version": "2.0",
+  "incrementality": "FULL_DATASET",
+  "timestamp": 1798417514
+ },
+ "entity": [
+  {
+   "id": "20261227-LW-1977",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": {
+    "trip": {
+     "trip_id": "20261227-LW-1977",
+     "route_id": "11260127-LW",
+     "direction_id": 1,
+     "start_time": "17:07:00",
+     "start_date": "20261227",
+     "schedule_relationship": "SCHEDULED"
+    },
+    "vehicle": {
+     "id": "679",
+     "label": "LW - Niagara Falls GO (VIA Station)",
+     "license_plate": ""
+    },
+    "position": {
+     "latitude": 43.1450653,
+     "longitude": -79.1486359,
+     "bearing": 0.0,
+     "odometer": 0.0,
+     "speed": 0.0
+    },
+    "stop_id": "NI",
+    "current_status": "IN_TRANSIT_TO",
+    "timestamp": 1798417510,
+    "congestion_level": "UNKNOWN_CONGESTION_LEVEL",
+    "occupancy_status": "EMPTY"
+   },
+   "alert": null
+  },
+  {
+   "id": "20261227-33-33671",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": {
+    "trip": {
+     "trip_id": "20261227-33-33671",
+     "route_id": "11260127-33",
+     "direction_id": 1,
+     "start_time": "17:22:00",
+     "start_date": "20261227",
+     "schedule_relationship": "SCHEDULED"
+    },
+    "vehicle": {
+     "id": "5107",
+     "label": "33 - U of Guelph",
+     "license_plate": ""
+    },
+    "position": {
+     "latitude": 43.62815,
+     "longitude": -80.08583,
+     "bearing": 0.0,
+     "odometer": 0.0,
+     "speed": 0.0
+    },
+    "stop_id": "00830",
+    "current_status": "INCOMING_AT",
+    "timestamp": 1798417513,
+    "congestion_level": "UNKNOWN_CONGESTION_LEVEL",
+    "occupancy_status": "EMPTY"
+   },
+   "alert": null
+  },
+  {
+   "id": "20261227-40-40650",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": {
+    "trip": {
+     "trip_id": "20261227-40-40650",
+     "route_id": "11260127-40",
+     "direction_id": 0,
+     "start_time": "17:35:00",
+     "start_date": "20261227",
+     "schedule_relationship": "SCHEDULED"
+    },
+    "vehicle": {
+     "id": "8402",
+     "label": "40 - Richmond Hill Ctr",
+     "license_plate": ""
+    },
+    "position": {
+     "latitude": 43.8393822,
+     "longitude": -79.42635,
+     "bearing": 0.0,
+     "odometer": 0.0,
+     "speed": 0.0
+    },
+    "stop_id": "02771",
+    "current_status": "INCOMING_AT",
+    "timestamp": 1798417393,
+    "congestion_level": "UNKNOWN_CONGESTION_LEVEL",
+    "occupancy_status": "EMPTY"
+   },
+   "alert": null
+  }
+ ]
+}

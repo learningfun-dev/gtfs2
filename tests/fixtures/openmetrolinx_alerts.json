@@ -1,0 +1,248 @@
+{
+ "header": {
+  "gtfs_realtime_version": "2.0",
+  "incrementality": "FULL_DATASET",
+  "timestamp": 1798417424
+ },
+ "entity": [
+  {
+   "id": "470883",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": null,
+   "alert": {
+    "active_period": [
+     {
+      "start": 1766490420,
+      "end": 1798485919
+     }
+    ],
+    "informed_entity": [
+     {
+      "agency_id": "GO",
+      "route_id": "11260127-LW",
+      "route_type": 2,
+      "trip": null,
+      "stop_id": "WR"
+     }
+    ],
+    "cause": "UNKNOWN_CAUSE",
+    "effect": "UNKNOWN_EFFECT",
+    "url": {
+     "translation": [
+      {
+       "text": "https://www.gotransit.com/en/service-updates/service-updates",
+       "language": "en"
+      },
+      {
+       "text": "https://www.gotransit.com/fr/mises-a-jour-des-services",
+       "language": "fr"
+      }
+     ]
+    },
+    "header_text": {
+     "translation": [
+      {
+       "text": "Street level access after station hours",
+       "language": "en"
+      },
+      {
+       "text": "Acc\u00e8s au niveau de la rue apr\u00e8s les heures de gare",
+       "language": "fr"
+      }
+     ]
+    },
+    "description_text": {
+     "translation": [
+      {
+       "text": "Access to the waiting area and restrooms is open Monday \u2013 Friday, 5:20 a.m. to 12:40 p.m.After the main waiting area is closed:To exit from the station building to MacNab Street, please use the walkway doors adjacent to the platform 1 staircase.",
+       "language": "en"
+      },
+      {
+       "text": "L\u2019acc\u00e8s \u00e0 la zone d\u2019attente et aux toilettes est ouvert du lundi au vendredi, de 5 h 20 \u00e0 12 h 40. Apr\u00e8s la fermeture de la zone d\u2019attente principale\u202f: Pour sortir du b\u00e2timent de la station vers la rue MacNab, veuillez utiliser les portes du passage pi\u00e9ton adjacent \u00e0 l\u2019escalier du quai 1.",
+       "language": "fr"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "480679",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": null,
+   "alert": {
+    "active_period": [
+     {
+      "start": 1790659800,
+      "end": 1798485919
+     }
+    ],
+    "informed_entity": [
+     {
+      "agency_id": "GO",
+      "route_id": "11260127-ST",
+      "route_type": 2,
+      "trip": null,
+      "stop_id": "AG"
+     }
+    ],
+    "cause": "UNKNOWN_CAUSE",
+    "effect": "UNKNOWN_EFFECT",
+    "url": {
+     "translation": [
+      {
+       "text": "https://www.gotransit.com/en/service-updates/service-updates",
+       "language": "en"
+      },
+      {
+       "text": "https://www.gotransit.com/fr/mises-a-jour-des-services",
+       "language": "fr"
+      }
+     ]
+    },
+    "header_text": {
+     "translation": [
+      {
+       "text": "Elevator out of service",
+       "language": "en"
+      },
+      {
+       "text": "Ascenseur hors service",
+       "language": "fr"
+      }
+     ]
+    },
+    "description_text": {
+     "translation": [
+      {
+       "text": "The elevators leading from the station building to the south tunnel are out of service. Customers can access both platforms through the north tunnel using elevator access. Visit the Agincourt GO Station page to find helpful information on departures, a station map and a listing of all the services we have available. For Accessibility support during elevator outages, contact us here for assistance.",
+       "language": "en"
+      },
+      {
+       "text": "Les ascenseurs menant du b\u00e2timent de la gare au tunnel sud sont hors service. Les clients peuvent acc\u00e9der aux deux quais par le tunnel nord en utilisant l\u2019acc\u00e8s aux ascenseurs. Visitez la page de la gare GO d\u2019Agincourt pour trouver des informations utiles sur les d\u00e9parts, un plan de la gare et une liste de tous les services que nous avons disponibles. Pour le support sur l\u2019accessibilit\u00e9 pendant les pannes d\u2019ascenseur, contactez-nous ici pour obtenir de l\u2019aide.",
+       "language": "fr"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "497672",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": null,
+   "alert": {
+    "active_period": [
+     {
+      "start": 1796404380,
+      "end": 1798485919
+     }
+    ],
+    "informed_entity": [
+     {
+      "agency_id": "GO",
+      "route_id": "11260127-RH",
+      "route_type": 2,
+      "trip": null,
+      "stop_id": "LA"
+     }
+    ],
+    "cause": "UNKNOWN_CAUSE",
+    "effect": "UNKNOWN_EFFECT",
+    "url": {
+     "translation": [
+      {
+       "text": "https://www.gotransit.com/en/service-updates/service-updates",
+       "language": "en"
+      },
+      {
+       "text": "https://www.gotransit.com/fr/mises-a-jour-des-services",
+       "language": "fr"
+      }
+     ]
+    },
+    "header_text": {
+     "translation": [
+      {
+       "text": "Accessibility ramp is out of service.",
+       "language": "en"
+      },
+      {
+       "text": "La rampe d\u2019accessibilit\u00e9 est hors service.",
+       "language": "fr"
+      }
+     ]
+    },
+    "description_text": {
+     "translation": [
+      {
+       "text": "The accessibility ramp at Langstaff GO is temporarily out of service until further notice due to an operational issue. If you require the accessibility coach at Langstaff GO, here\u2019s what you need to know: - Shuttle service is available between 06:00- 08:30 and 16:00 - 19:40.- Call 416-398-2222 and dial \u20180\u2019 to book a shuttle.- Note: Dignity Shuttle services must be booked 48 hours in advance.- If you\u2019re travelling south towards Union Station; prearrange a Dignity shuttle from Langstaff to Old Cummer GO.- If you\u2019re travelling north toward Bloomington; prearrange a Dignity shuttle from Langstaff to Richmond Hill GO.- If you\u2019re travelling to Langstaff GO; Exit the train at Old Cummer or Richmond Hill GO, to access your prearranged Dignity shuttle.",
+       "language": "en"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "500637",
+   "is_deleted": false,
+   "trip_update": null,
+   "vehicle": null,
+   "alert": {
+    "active_period": [
+     {
+      "start": 1790656200,
+      "end": 1798485919
+     }
+    ],
+    "informed_entity": [
+     {
+      "agency_id": "GO",
+      "route_id": "11260127-88",
+      "route_type": 3,
+      "trip": null
+     }
+    ],
+    "cause": "UNKNOWN_CAUSE",
+    "effect": "STOP_MOVED",
+    "url": {
+     "translation": [
+      {
+       "text": "https://www.gotransit.com/en/service-updates/service-updates",
+       "language": "en"
+      },
+      {
+       "text": "https://www.gotransit.com/fr/mises-a-jour-des-services",
+       "language": "fr"
+      }
+     ]
+    },
+    "header_text": {
+     "translation": [
+      {
+       "text": "Temporary stop relocation \u2013 Route 88",
+       "language": "en"
+      },
+      {
+       "text": "Arr\u00eat temporaire \u2013 trajet 88",
+       "language": "fr"
+      }
+     ]
+    },
+    "description_text": {
+     "translation": [
+      {
+       "text": "The southbound stop on Bowmanville Avenue at Waverly Road is out of service due to long term construction. The northbound stop has moved to the south side of Waverly Road.Subscribe to On the GO alerts and receive customized, real-time alerts for schedule changes, construction updates and more. Sign up for On The GO alerts here.",
+       "language": "en"
+      },
+      {
+       "text": ".masteroverridePublic_En {font-family: \"Arial\" !important;font-size:10.5pt !important;}.masteroverridePublic_En p {font-family: \"Arial\" !important;font-size:10.5pt !important;}.masteroverridePublic_En div {font-family: \"Arial\" !important;font-size:10.5pt !important;}.masteroverridePublic_En span {font-family: \"Arial\" !important;font-size:10.5pt !important;}.masteroverridePublic_En li {font-family: \"Arial\" !important;font-size:10.5pt !important;} L\u2019arr\u00eat en direction sud sur l\u2019avenue Bowmanville \u00e0 la route Waverly est hors service en raison de travaux de construction \u00e0 long terme. L\u2019arr\u00eat en direction nord a \u00e9t\u00e9 d\u00e9plac\u00e9 du c\u00f4t\u00e9 sud de la route Waverly.Abonnez-vous aux alertes On the GO et recevez des alertes personnalis\u00e9es en temps r\u00e9el pour les changements d\u2019horaire, les mises \u00e0 jour de construction et plus encore. Inscrivez-vous aux alertes On the GO ici.",
+       "language": "fr"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}
